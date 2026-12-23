@@ -1,0 +1,6 @@
+{
+  "name": "Klip",
+  "description": "Manajer riwayat clipboard cepat dan ringan ala Maccy untuk teks, tautan, gambar, dan shortcut keyboard.",
+  "requestFramePermissions": ["clipboard-read", "clipboard-write"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
