@@ -12,9 +12,9 @@ export const KLIP_PAYPAL_URL = 'https://paypal.me/dgprasetya';
 export const KLIP_PAYPAL_USERNAME = 'dgprasetya';
 export const KLIP_AUTHOR_URL = 'https://dgprasetya.com';
 export const KLIP_GITHUB_RELEASES_URL =
-  'https://github.com/dgprasetya/tempelsleman/releases/latest';
+  'https://github.com/deanet/TempelSleman/releases/latest';
 export const KLIP_GITHUB_DMG_DIRECT_URL =
-  'https://github.com/dgprasetya/tempelsleman/releases/latest/download/TempelSleman.dmg';
+  'https://github.com/deanet/TempelSleman/releases/latest/download/TempelSleman.dmg';
 
 export const NATIVE_MAC_SWIFT_SOURCE = nativeSwiftSource;
 

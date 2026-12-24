@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Tag rilis GitHub (contoh: v1.1.0)'
+        description: 'Tag rilis GitHub (contoh: v1.1.1)'
         required: true
-        default: 'v1.1.0'
+        default: 'v1.1.1'
       create_release:
         description: 'Publikasikan ke GitHub Releases agar bisa diunduh publik'
         type: boolean
@@ -38,7 +38,7 @@ jobs:
             TAG="${{ inputs.release_tag }}"
             SHOULD_RELEASE="${{ inputs.create_release }}"
           else
-            TAG="v1.1.0"
+            TAG="v1.1.1"
             SHOULD_RELEASE="true"
           fi
           CLEAN_VER="${TAG#v}"

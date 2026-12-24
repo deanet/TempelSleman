@@ -32,7 +32,7 @@
 
 ## Cara Pasang di macOS
 
-1. Unduh **`TempelSleman.dmg`** terbaru dari halaman [GitHub Releases](https://github.com/dgprasetya/tempelsleman/releases/latest).
+1. Unduh **`TempelSleman.dmg`** terbaru dari halaman [GitHub Releases](https://github.com/deanet/TempelSleman/releases/latest).
 2. Buka file `.dmg`, lalu seret **`TempelSleman.app`** ke folder **Applications**.
 3. Karena aplikasi ditandatangani secara lokal (*ad-hoc signed*), jika macOS menampilkan peringatan pengembang tidak dikenal saat pertama kali dibuka, jalankan perintah berikut di Terminal:
 

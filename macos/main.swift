@@ -1110,18 +1110,50 @@ struct SideImagePreviewView: View {
     }
 }
 
+// MARK: - Keyable Floating Panel (Fallback for Dual-Monitor / MacBook Notch Overflow)
+final class KeyablePanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+}
+
 // MARK: - AppDelegate (Menu Bar Status Item + Global Hotkey + Key Monitor + Maccy Side Preview)
-final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
+    private var floatingPanel: KeyablePanel?
     private var previewPanel: NSPanel?
     private var previewItem: ClipEntry?
     private let store = ClipboardStore()
     private var hotKeyRef: EventHotKeyRef?
     private var localKeyMonitor: Any?
 
+    private var activeMainWindow: NSWindow? {
+        if let panel = floatingPanel, panel.isVisible {
+            return panel
+        }
+        if popover.isShown {
+            return popover.contentViewController?.view.window
+        }
+        return nil
+    }
+
+    private var isMainUIShown: Bool {
+        popover.isShown || (floatingPanel?.isVisible == true)
+    }
+
+    private func makeRootPopoverView() -> PopoverView {
+        PopoverView(
+            store: store,
+            onClose: { [weak self] in self?.closePopover() },
+            onImportMaccy: { [weak self] in self?.handleImportMaccy() },
+            onPreviewImage: { [weak self] item in self?.toggleSideImagePreview(for: item) },
+            onQuit: { NSApp.terminate(nil) }
+        )
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem.autosaveName = "TempelSlemanStatusItem"
         if let button = statusItem.button {
             button.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "TempelSleman")
             button.action = #selector(togglePopover)
@@ -1133,15 +1165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         popover.behavior = .transient
         popover.animates = false
         popover.contentSize = NSSize(width: 392, height: 480)
-        popover.contentViewController = NSHostingController(
-            rootView: PopoverView(
-                store: store,
-                onClose: { [weak self] in self?.closePopover() },
-                onImportMaccy: { [weak self] in self?.handleImportMaccy() },
-                onPreviewImage: { [weak self] item in self?.toggleSideImagePreview(for: item) },
-                onQuit: { NSApp.terminate(nil) }
-            )
-        )
+        popover.contentViewController = NSHostingController(rootView: makeRootPopoverView())
 
         store.onHotkeyPreferenceChanged = { [weak self] mode in
             self?.registerGlobalHotKey(mode: mode)
@@ -1168,6 +1192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let appearance = resolvedAppearance(for: mode)
         NSApp.appearance = appearance
         popover?.appearance = appearance
+        floatingPanel?.appearance = appearance
         previewPanel?.appearance = appearance
     }
 
@@ -1175,15 +1200,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         closeImagePreview()
     }
 
+    func windowDidResignKey(_ notification: Notification) {
+        guard let win = notification.object as? NSWindow, win === floatingPanel else { return }
+        if previewPanel?.isKeyWindow == true { return }
+        closePopover()
+    }
+
     @objc private func togglePopover() {
-        if popover.isShown {
+        if isMainUIShown {
             closePopover()
         } else {
             openPopover()
         }
     }
 
+    private func toggleFromHotkey() {
+        if isMainUIShown {
+            closePopover()
+            return
+        }
+
+        let mouse = NSEvent.mouseLocation
+        let cursorScreen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }) ?? NSScreen.main
+
+        var buttonVisibleOnCursorScreen = false
+        if let cursorScreen = cursorScreen,
+           let buttonWin = statusItem.button?.window,
+           buttonWin.screen == cursorScreen,
+           buttonWin.isVisible,
+           buttonWin.occlusionState.contains(.visible) {
+            let btnFrame = buttonWin.frame
+            if let rightSafe = cursorScreen.auxiliaryTopRightArea, rightSafe.width > 0 {
+                buttonVisibleOnCursorScreen = btnFrame.minX >= rightSafe.minX - 2 && btnFrame.maxX <= rightSafe.maxX + 2
+            } else {
+                buttonVisibleOnCursorScreen = cursorScreen.frame.intersects(btnFrame)
+            }
+        }
+
+        if buttonVisibleOnCursorScreen {
+            openPopover()
+        } else if let targetScreen = cursorScreen {
+            openFloatingPanel(on: targetScreen, near: mouse)
+        } else {
+            openPopover()
+        }
+    }
+
     private func openPopover() {
+        closeFloatingPanelOnly()
         guard let button = statusItem.button else { return }
         store.selectedIndex = 0
         NSApp.activate(ignoringOtherApps: true)
@@ -1191,16 +1255,82 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         popover.contentViewController?.view.window?.acceptsMouseMovedEvents = true
     }
 
+    private func openFloatingPanel(on screen: NSScreen, near mouse: NSPoint) {
+        if popover.isShown {
+            popover.performClose(nil)
+        }
+        closeImagePreview()
+        store.selectedIndex = 0
+
+        let panelW: CGFloat = 392
+        let panelH: CGFloat = 480
+        let visible = screen.visibleFrame
+
+        var x = round(mouse.x - panelW / 2)
+        var y = round(mouse.y - panelH + 28)
+        x = max(visible.minX + 12, min(x, visible.maxX - panelW - 12))
+        y = max(visible.minY + 12, min(y, visible.maxY - panelH - 12))
+
+        let frame = NSRect(x: x, y: y, width: panelW, height: panelH)
+        let panel: KeyablePanel
+        if let existing = floatingPanel {
+            panel = existing
+        } else {
+            let created = KeyablePanel(
+                contentRect: frame,
+                styleMask: [.borderless],
+                backing: .buffered,
+                defer: false
+            )
+            created.isOpaque = false
+            created.backgroundColor = .clear
+            created.hasShadow = true
+            created.level = .floating
+            created.isReleasedWhenClosed = false
+            created.acceptsMouseMovedEvents = true
+            created.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            created.delegate = self
+
+            let wrappedRoot = makeRootPopoverView()
+                .background(.regularMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(Color.primary.opacity(0.16), lineWidth: 1)
+                )
+            let hosting = NSHostingController(rootView: wrappedRoot)
+            hosting.preferredContentSize = NSSize(width: panelW, height: panelH)
+            created.contentViewController = hosting
+            floatingPanel = created
+            panel = created
+        }
+
+        panel.appearance = resolvedAppearance(for: store.themeMode)
+        panel.setFrame(frame, display: true)
+        NSApp.activate(ignoringOtherApps: true)
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    private func closeFloatingPanelOnly() {
+        floatingPanel?.orderOut(nil)
+    }
+
     private func closePopover() {
         closeImagePreview()
-        popover.performClose(nil)
+        closeFloatingPanelOnly()
+        if popover.isShown {
+            popover.performClose(nil)
+        }
     }
 
     private func closeImagePreview() {
         if let panel = previewPanel {
-            if let popWin = popover.contentViewController?.view.window {
+            if let popWin = activeMainWindow {
+                popWin.removeChildWindow(panel)
+            } else if let popWin = popover.contentViewController?.view.window {
                 popWin.removeChildWindow(panel)
             }
+            floatingPanel?.removeChildWindow(panel)
             panel.orderOut(nil)
         }
         previewPanel = nil
@@ -1235,7 +1365,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
 
         guard let img = store.image(for: item),
-              let popWin = popover.contentViewController?.view.window else { return }
+              let popWin = activeMainWindow else { return }
 
         closeImagePreview()
 
@@ -1348,7 +1478,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         NSApp.activate(ignoringOtherApps: true)
         let response = panel.runModal()
-        openPopover()
+        toggleFromHotkey()
 
         guard response == .OK, let selectedURL = panel.url else { return }
         let result = store.importFromMaccyDatabase(at: selectedURL)
@@ -1361,7 +1491,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private func installCarbonHandler() {
         globalHotKeyHandler = { [weak self] in
-            self?.togglePopover()
+            self?.toggleFromHotkey()
         }
         var spec = EventTypeSpec(
             eventClass: OSType(kEventClassKeyboard),
@@ -1397,7 +1527,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private func installKeyboardMonitor() {
         localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self = self, self.popover.isShown else { return event }
+            guard let self = self, self.isMainUIShown else { return event }
             let list = self.store.filteredItems
 
             // Escape -> close side preview first; second Escape closes popover

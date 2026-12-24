@@ -6,8 +6,8 @@
  */
 
 const GITHUB_RELEASES_API =
-  'https://api.github.com/repos/dgprasetya/tempelsleman/releases?per_page=30';
-const STORAGE_KEY = 'tempelsleman_download_stats_v1';
+  'https://api.github.com/repos/deanet/TempelSleman/releases?per_page=30';
+const STORAGE_KEY = 'tempelsleman_download_stats_v2';
 const STATS_EVENT = 'tempelsleman:download-stats-updated';
 
 export interface DownloadStats {

@@ -73,7 +73,7 @@ const HERO_DEMO_ROWS: PreviewDemoRow[] = [
   {
     id: 'row-link',
     kind: 'link',
-    title: 'https://github.com/dgprasetya/tempelsleman/releases',
+    title: 'https://github.com/deanet/TempelSleman/releases/latest',
     meta: '12 mnt lalu · Tautan',
     shortcut: '⌘3',
   },
@@ -199,7 +199,10 @@ export function PublisherSite({
               <span className="hidden sm:inline">{isDark ? 'Terang' : 'Gelap'}</span>
             </button>
             <a
-              href="#pasang"
+              href={KLIP_GITHUB_DMG_DIRECT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleTrackDownload}
               className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap shrink-0"
             >
               <Download className="h-3.5 w-3.5" />
@@ -226,7 +229,7 @@ export function PublisherSite({
                   />
                 )}
                 <p className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                  v1.1 · macOS 14+ · Apple Silicon &amp; Intel · Mode Gelap &amp; Terang
+                  {downloadStats.latestTag ?? 'v1.1.0'} · macOS 14+ · Apple Silicon &amp; Intel · Mode Gelap &amp; Terang
                 </p>
               </div>
 
