@@ -926,20 +926,38 @@ struct ClipRowView: View {
 
             Spacer(minLength: 4)
 
-            if item.kind == .image {
-                Image(systemName: "eye")
-                    .font(.system(size: 10.5))
-                    .foregroundColor(isSelected ? .white.opacity(0.9) : .secondary.opacity(0.75))
-            }
+            if isSelected {
+                Button(action: onCopy) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "doc.on.doc")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("Salin")
+                            .font(.system(size: 12, weight: .semibold))
+                    }
+                    .foregroundColor(.accentColor)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Color.white)
+                    .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+                .help(item.kind == .image ? "Salin gambar ini" : "Salin ke clipboard")
+            } else {
+                if item.kind == .image {
+                    Image(systemName: "eye")
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary.opacity(0.75))
+                }
 
-            if index < 9 {
-                Text("⌘\(index + 1)")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(isSelected ? .white.opacity(0.85) : .secondary)
+                if index < 9 {
+                    Text("⌘\(index + 1)")
+                        .font(.system(size: 10.5, design: .monospaced))
+                        .foregroundColor(.secondary)
+                }
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.vertical, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(isSelected ? Color.accentColor : Color.clear)
         .foregroundColor(isSelected ? .white : .primary)
@@ -996,7 +1014,7 @@ struct SideImagePreviewView: View {
     private let zoomLabels: [String] = ["Pas", "100%", "150%", "200%", "300%"]
 
     var body: some View {
-        let viewportH = max(160, panelHeight - 42)
+        let viewportH = max(160, panelHeight - 53)
         let currentFactor = zoomFactors[zoomStep]
 
         VStack(spacing: 0) {
@@ -1033,20 +1051,20 @@ struct SideImagePreviewView: View {
 
             Divider()
 
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 Text("\(Int(image.size.width))×\(Int(image.size.height))")
-                    .font(.system(size: 10.5, design: .monospaced))
+                    .font(.system(size: 11, design: .monospaced))
                     .foregroundColor(.secondary)
 
                 Divider()
-                    .frame(height: 12)
+                    .frame(height: 14)
 
-                HStack(spacing: 4) {
+                HStack(spacing: 5) {
                     Button(action: {
                         if zoomStep > 0 { zoomStep -= 1 }
                     }) {
                         Image(systemName: "minus.magnifyingglass")
-                            .font(.system(size: 11))
+                            .font(.system(size: 12))
                     }
                     .buttonStyle(.plain)
                     .disabled(zoomStep == 0)
@@ -1057,15 +1075,15 @@ struct SideImagePreviewView: View {
                         zoomStep = (zoomStep + 1) % zoomFactors.count
                     }
                     .buttonStyle(.plain)
-                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-                    .frame(minWidth: 36)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .frame(minWidth: 38)
                     .help("Ganti tingkat zoom")
 
                     Button(action: {
                         if zoomStep < zoomFactors.count - 1 { zoomStep += 1 }
                     }) {
                         Image(systemName: "plus.magnifyingglass")
-                            .font(.system(size: 11))
+                            .font(.system(size: 12))
                     }
                     .buttonStyle(.plain)
                     .disabled(zoomStep == zoomFactors.count - 1)
@@ -1075,30 +1093,44 @@ struct SideImagePreviewView: View {
 
                 Spacer()
 
-                Button("Simpan") {
-                    onSave()
+                Button(action: onSave) {
+                    Text("Simpan")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundColor(.primary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Color.primary.opacity(0.08))
+                        .cornerRadius(7)
                 }
                 .buttonStyle(.plain)
-                .font(.system(size: 11))
-                .foregroundColor(.secondary)
 
-                Button("Salin ↵") {
-                    onCopy()
+                Button(action: onCopy) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "doc.on.doc.fill")
+                            .font(.system(size: 12.5, weight: .semibold))
+                        Text("Salin")
+                            .font(.system(size: 13.5, weight: .semibold))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 8)
+                    .background(Color.accentColor)
+                    .cornerRadius(8)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.mini)
+                .buttonStyle(.plain)
+                .help("Salin gambar ke clipboard (↵)")
 
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.secondary)
-                        .frame(width: 18, height: 18)
+                        .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain)
                 .help("Tutup pratinjau (Esc)")
             }
-            .padding(.horizontal, 12)
-            .frame(width: panelWidth, height: 41)
+            .padding(.horizontal, 14)
+            .frame(width: panelWidth, height: 52)
         }
         .frame(width: panelWidth, height: panelHeight)
         .background(.regularMaterial)
@@ -1206,6 +1238,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         closePopover()
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        toggleFromHotkey()
+        return true
+    }
+
     @objc private func togglePopover() {
         if isMainUIShown {
             closePopover()
@@ -1223,23 +1260,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         let mouse = NSEvent.mouseLocation
         let cursorScreen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }) ?? NSScreen.main
 
-        var buttonVisibleOnCursorScreen = false
-        if let cursorScreen = cursorScreen,
-           let buttonWin = statusItem.button?.window,
-           buttonWin.screen == cursorScreen,
-           buttonWin.isVisible,
-           buttonWin.occlusionState.contains(.visible) {
-            let btnFrame = buttonWin.frame
-            if let rightSafe = cursorScreen.auxiliaryTopRightArea, rightSafe.width > 0 {
-                buttonVisibleOnCursorScreen = btnFrame.minX >= rightSafe.minX - 2 && btnFrame.maxX <= rightSafe.maxX + 2
-            } else {
-                buttonVisibleOnCursorScreen = cursorScreen.frame.intersects(btnFrame)
-            }
-        }
-
-        if buttonVisibleOnCursorScreen {
-            openPopover()
-        } else if let targetScreen = cursorScreen {
+        if let targetScreen = cursorScreen {
+            // Always open floating panel on the active workspace/monitor near cursor so it works
+            // reliably across every Space, Full-Screen app, Chrome menu overflow, and MacBook notch.
             openFloatingPanel(on: targetScreen, near: mouse)
         } else {
             openPopover()

@@ -117,9 +117,9 @@ const ClipRow = memo(function ClipRow({
         </div>
       </div>
 
-      {/* Hover quick actions + Maccy quick shortcut hint */}
-      <div className="flex shrink-0 items-center gap-1">
-        <div className="hidden items-center gap-0.5 group-hover:flex">
+      {/* Hover / Selected quick actions + Maccy quick shortcut hint */}
+      <div className="flex shrink-0 items-center gap-1.5">
+        <div className={`items-center gap-1 ${isSelected ? 'flex' : 'hidden group-hover:flex'}`}>
           <button
             type="button"
             title="Salin (Enter)"
@@ -127,9 +127,10 @@ const ClipRow = memo(function ClipRow({
               e.stopPropagation();
               onCopy(item);
             }}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
           >
             <Copy className="h-3.5 w-3.5" />
+            <span>Salin</span>
           </button>
           <button
             type="button"
@@ -138,7 +139,7 @@ const ClipRow = memo(function ClipRow({
               e.stopPropagation();
               onTogglePin(item);
             }}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
           >
             <Pin className={`h-3.5 w-3.5 ${item.pinned ? 'fill-current text-blue-600 dark:text-blue-400' : ''}`} />
           </button>
@@ -149,20 +150,16 @@ const ClipRow = memo(function ClipRow({
               e.stopPropagation();
               onDelete(item);
             }}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-100 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/60 dark:hover:text-red-400"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-100 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/60 dark:hover:text-red-400"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        {index < 9 && (
+        {index < 9 && !isSelected && (
           <kbd
             aria-label={`Pintasan Alt ${index + 1}`}
-            className={`ml-1 inline-flex h-5 min-w-[26px] items-center justify-center rounded border px-1 font-mono text-[10.5px] tabular-nums transition-colors ${
-              isSelected
-                ? 'border-blue-300 bg-blue-600/10 text-blue-700 dark:border-blue-500/40 dark:bg-blue-500/20 dark:text-blue-200'
-                : 'border-slate-200/90 bg-slate-50 text-slate-400 group-hover:hidden dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-500'
-            }`}
+            className="ml-1 inline-flex h-5 min-w-[26px] items-center justify-center rounded border border-slate-200/90 bg-slate-50 px-1 font-mono text-[10.5px] text-slate-400 tabular-nums transition-colors group-hover:hidden dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-500"
           >
             ⌥{index + 1}
           </kbd>

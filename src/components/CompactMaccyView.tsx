@@ -106,11 +106,11 @@ export function CompactMaccyView({
                 </button>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleDownloadPreview(previewImageItem)}
-                  className="rounded px-2 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                  className="rounded-md bg-slate-200/70 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-300/70 hover:text-slate-950 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
                 >
                   Simpan
                 </button>
@@ -120,18 +120,18 @@ export function CompactMaccyView({
                     onCopy(previewImageItem);
                     setPreviewImageItem(null);
                   }}
-                  className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-blue-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-blue-700"
                 >
-                  <Copy className="h-3 w-3" />
-                  Salin ↵
+                  <Copy className="h-3.5 w-3.5" />
+                  Salin
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewImageItem(null)}
                   aria-label="Tutup pratinjau samping"
-                  className="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-200/70 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-white"
+                  className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-200/70 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
