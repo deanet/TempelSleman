@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "DownloadEvent": {
+      "title": "DownloadEvent",
+      "description": "Server-enriched download analytics event for TempelSleman macOS installer and build script downloads.",
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Target file name downloaded (e.g. TempelSleman.dmg)"
+        },
+        "appVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Application release version tag"
+        },
+        "sourceAction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "UI button/section origin identifier"
+        },
+        "ip": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Visitor IP address extracted from reverse proxy headers"
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "GeoIP country name"
+        },
+        "countryCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "description": "ISO country code"
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "GeoIP region or province"
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "GeoIP city name"
+        },
+        "isp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "GeoIP ISP or organization name"
+        },
+        "browserName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Parsed User-Agent browser name"
+        },
+        "browserVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Parsed User-Agent browser version"
+        },
+        "osName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Parsed User-Agent operating system name"
+        },
+        "osVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Parsed User-Agent operating system version"
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["Desktop", "Mobile", "Tablet", "Bot"],
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Parsed device category"
+        },
+        "referrer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Validated http/https referrer hostname or Langsung"
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Browser language tag"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Visitor IANA timezone"
+        },
+        "screenResolution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Visitor viewport/screen dimensions"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp verified against request.time"
+        }
+      },
+      "required": [
+        "fileName",
+        "appVersion",
+        "sourceAction",
+        "ip",
+        "country",
+        "countryCode",
+        "region",
+        "city",
+        "isp",
+        "browserName",
+        "browserVersion",
+        "osName",
+        "osVersion",
+        "deviceType",
+        "referrer",
+        "language",
+        "timezone",
+        "screenResolution",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/download_events/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/DownloadEvent"
+      },
+      "description": "Append-only download analytics log documents. Strictly validated create; admin-only get, list, and delete; updates forbidden."
+    }
+  }
+}

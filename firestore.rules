@@ -1,0 +1,106 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'dhanuxe@gmail.com';
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isValidDownloadEvent(data) {
+      return data.keys().hasAll([
+          'fileName',
+          'appVersion',
+          'sourceAction',
+          'ip',
+          'country',
+          'countryCode',
+          'region',
+          'city',
+          'isp',
+          'browserName',
+          'browserVersion',
+          'osName',
+          'osVersion',
+          'deviceType',
+          'referrer',
+          'language',
+          'timezone',
+          'screenResolution',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'fileName',
+          'appVersion',
+          'sourceAction',
+          'ip',
+          'country',
+          'countryCode',
+          'region',
+          'city',
+          'isp',
+          'browserName',
+          'browserVersion',
+          'osName',
+          'osVersion',
+          'deviceType',
+          'referrer',
+          'language',
+          'timezone',
+          'screenResolution',
+          'createdAt'
+        ])
+        && isNonEmptyString(data.fileName, 160)
+        && isNonEmptyString(data.appVersion, 32)
+        && isNonEmptyString(data.sourceAction, 64)
+        && isNonEmptyString(data.ip, 64)
+        && isNonEmptyString(data.country, 80)
+        && isNonEmptyString(data.countryCode, 8)
+        && isNonEmptyString(data.region, 80)
+        && isNonEmptyString(data.city, 80)
+        && isNonEmptyString(data.isp, 120)
+        && isNonEmptyString(data.browserName, 64)
+        && isNonEmptyString(data.browserVersion, 32)
+        && isNonEmptyString(data.osName, 64)
+        && isNonEmptyString(data.osVersion, 32)
+        && isNonEmptyString(data.deviceType, 16)
+        && data.deviceType in ['Desktop', 'Mobile', 'Tablet', 'Bot']
+        && isNonEmptyString(data.referrer, 128)
+        && isNonEmptyString(data.language, 32)
+        && isNonEmptyString(data.timezone, 64)
+        && isNonEmptyString(data.screenResolution, 32)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    match /download_events/{eventId} {
+      allow create: if isValidId(eventId) && isValidDownloadEvent(incoming());
+      allow get: if isAdmin() && isValidId(eventId);
+      allow list: if isAdmin();
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+  }
+}

@@ -18,6 +18,7 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
+import { trackDownloadEvent } from '../lib/analyticsClient';
 import {
   DownloadStats,
   getCachedDownloadStats,
@@ -113,8 +114,13 @@ export function PublisherSite({
     return unsubscribe;
   }, []);
 
-  const handleTrackDownload = () => {
+  const handleTrackDownload = (sourceAction: string) => {
     setDownloadStats(recordDownloadClick());
+    trackDownloadEvent({
+      fileName: 'TempelSleman.dmg',
+      appVersion: downloadStats.latestTag ?? 'v1.1.2',
+      sourceAction,
+    });
   };
 
   const selectedRow =
@@ -202,7 +208,7 @@ export function PublisherSite({
               href={KLIP_GITHUB_DMG_DIRECT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={handleTrackDownload}
+              onClick={() => handleTrackDownload('header_dmg')}
               className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap shrink-0"
             >
               <Download className="h-3.5 w-3.5" />
@@ -258,7 +264,7 @@ export function PublisherSite({
                   href={KLIP_GITHUB_DMG_DIRECT_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={handleTrackDownload}
+                  onClick={() => handleTrackDownload('hero_dmg')}
                   className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap"
                 >
                   <Download className="h-4 w-4" />
@@ -603,7 +609,7 @@ export function PublisherSite({
                     href={KLIP_GITHUB_DMG_DIRECT_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={handleTrackDownload}
+                    onClick={() => handleTrackDownload('section_dmg')}
                     className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap"
                   >
                     <Download className="h-4 w-4" />

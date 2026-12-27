@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Code2, Copy, Download, ExternalLink, Terminal, X } from 'lucide-react';
-import { recordDownloadClick } from '../lib/downloadStats';
+import { trackDownloadEvent } from '../lib/analyticsClient';
+import { getCachedDownloadStats, recordDownloadClick } from '../lib/downloadStats';
 import {
   downloadMacDmgBuilderScript,
   KLIP_APP_ICON_URL,
@@ -30,6 +31,11 @@ export function MacDmgModal({ open, onClose }: MacDmgModalProps) {
     try {
       await downloadMacDmgBuilderScript();
       recordDownloadClick();
+      trackDownloadEvent({
+        fileName: 'build-tempelsleman-dmg.sh',
+        appVersion: getCachedDownloadStats().latestTag ?? 'v1.1.2',
+        sourceAction: 'modal_script',
+      });
       setDownloaded(true);
       window.setTimeout(() => setDownloaded(false), 2600);
     } finally {
@@ -105,7 +111,14 @@ export function MacDmgModal({ open, onClose }: MacDmgModalProps) {
                 href={KLIP_GITHUB_DMG_DIRECT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => recordDownloadClick()}
+                onClick={() => {
+                  recordDownloadClick();
+                  trackDownloadEvent({
+                    fileName: 'TempelSleman.dmg',
+                    appVersion: getCachedDownloadStats().latestTag ?? 'v1.1.2',
+                    sourceAction: 'modal_dmg',
+                  });
+                }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700 whitespace-nowrap"
               >
                 <Download className="h-3.5 w-3.5" />

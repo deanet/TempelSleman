@@ -22,6 +22,8 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { AdminAnalyticsDashboard } from './components/AdminAnalyticsDashboard';
+import { AnalyticsErrorBoundary } from './components/AnalyticsErrorBoundary';
 import { CaptureModal } from './components/CaptureModal';
 import { ClipInspector } from './components/ClipInspector';
 import { CompactMaccyView } from './components/CompactMaccyView';
@@ -81,10 +83,24 @@ function isEditableElement(el: Element | null): boolean {
   return (el as HTMLElement).isContentEditable;
 }
 
+function isAdminAnalyticsPath(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /^\/ngadimin\/?$/i.test(window.location.pathname);
+}
+
 export default function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => isAdminAnalyticsPath());
   const [siteMode, setSiteMode] = useState<'publisher' | 'demo'>(() =>
     typeof window !== 'undefined' && window.location.hash === '#demo' ? 'demo' : 'publisher'
   );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setIsAdminRoute(isAdminAnalyticsPath());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [clips, setClips] = useState<ClipItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
@@ -796,6 +812,22 @@ export default function App() {
       </button>
     </div>
   );
+
+  if (isAdminRoute) {
+    return (
+      <AnalyticsErrorBoundary>
+        <AdminAnalyticsDashboard
+          isDark={isDarkActive}
+          onToggleTheme={() => updateSettings({ theme: isDarkActive ? 'light' : 'dark' })}
+          onBackHome={() => {
+            window.history.pushState(null, '', '/');
+            setIsAdminRoute(false);
+            setSiteMode('publisher');
+          }}
+        />
+      </AnalyticsErrorBoundary>
+    );
+  }
 
   if (siteMode === 'publisher') {
     return (
